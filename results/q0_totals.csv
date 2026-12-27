@@ -1,0 +1,33 @@
+sort,item,value
+1,Rows in the raw file,1067371.0
+2,Rows kept,1032961.0
+3,"Net revenue, all dates",18940906.19
+11,Rows left out: account adjustment,70.0
+12,Rows left out: bad debt adjustment,6.0
+13,Rows left out: discount,173.0
+14,"Rows left out: fees, commission and services",156.0
+15,Rows left out: gift voucher,104.0
+16,Rows left out: known typing error,1.0
+17,Rows left out: manual entry,1403.0
+18,Rows left out: postage and carriage,3887.0
+19,Rows left out: repeated in both sheets,22523.0
+20,Rows left out: samples,102.0
+21,Rows left out: test product,17.0
+22,Rows left out: zero price (stock notes and free items),5968.0
+31,Year 1 sales,9429521.39
+32,Year 2 sales,9615711.96
+33,Year 1 cancellations,-240968.76
+34,Year 2 cancellations,-304567.42
+35,Year 1 net revenue,9188552.63
+36,Year 2 net revenue,9311144.54
+37,Year 1 invoices with a sale,19743.0
+38,Year 2 invoices with a sale,18953.0
+41,Lost customers,1530.0
+42,Shrinking customers,1587.0
+43,Growing customers,1107.0
+44,New customers,1585.0
+51,Lost customers: change in revenue,-1040561.14
+52,Shrinking customers: change in revenue,-2052611.66
+53,Growing customers: change in revenue,1502334.11
+54,New customers: change in revenue,1371628.05
+60,25 largest falls among shrinking customers,605373.95

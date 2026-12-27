@@ -8,12 +8,13 @@
 - 1,530 lost customers took away £1.04m; 1,587 shrinking customers took away £2.05m
 - 25 accounts alone fell by £605,000, so they should be contacted first
 
-Status: the SQL analysis is done. The Excel check and Power BI report are next.
+Status: the SQL analysis is done. An Excel workbook repeats the cleaning on its own and matches SQL on all 32 figures compared. The Power BI report is next.
 
 - [Problem statement](docs/01_problem_statement.md)
 - [Business questions](docs/02_business_questions.md)
 - [Findings and recommendations](docs/04_findings.md)
 - [Data audit and cleaning decisions](docs/03_data_audit.md)
+- [Excel check](excel/README.md)
 - [Data source](data/README.md)
 
 Tools: Excel, SQL (DuckDB), Power BI.
