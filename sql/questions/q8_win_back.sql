@@ -37,7 +37,9 @@ WITH s AS (
       AND customer_id NOT IN (SELECT customer_id FROM order_days WHERE order_date >= DATE '2011-12-01')
 )
 SELECT row_number() OVER (ORDER BY net_12m DESC, customer_id) AS priority, customer_id, latest_country AS country,
-    round(net_12m, 0) AS net_revenue_12m, orders_12m AS order_days, last_order, days_quiet, round(usual_gap, 0) AS usual_gap_days
+    round(net_12m, 0) AS net_revenue_12m, orders_12m AS order_days, last_order,
+    -- shown up to the last day of data, while the rule itself uses 1 December
+    DATE '2011-12-09' - last_order AS days_quiet, round(usual_gap, 0) AS usual_gap_days
 FROM s JOIN dim_customer USING (customer_id)
 ORDER BY priority LIMIT 100;
 
@@ -54,6 +56,7 @@ FROM b, l, (VALUES (5), (10), (20)) AS r(rate) ORDER BY rate;
 -- need an account manager's call, and are ranked by the size of the fall.
 -- name: q8_shrinking_accounts
 SELECT row_number() OVER (ORDER BY y1_net - y2_net DESC, customer_id) AS priority, customer_id, latest_country AS country,
-    round(y1_net, 0) AS year_1, round(y2_net, 0) AS year_2, round(y1_net - y2_net, 0) AS fall, last_order_date
+    round(y1_net, 0) AS year_1, round(y2_net, 0) AS year_2, round(y1_net - y2_net, 0) AS fall, last_order_date,
+    DATE '2011-12-09' - last_order_date AS days_quiet  -- the data ends on 9 December 2011
 FROM customer_groups JOIN dim_customer USING (customer_id)
 WHERE customer_group = 'Shrinking' ORDER BY priority LIMIT 25;

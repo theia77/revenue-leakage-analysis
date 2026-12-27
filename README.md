@@ -2,11 +2,12 @@
 
 **Where is an online gift shop losing revenue, and which customers should it win back first?**
 
-**Short answer:** the biggest leak is not customers leaving. It is large customers who stay and spend less.
+**Short answer:** revenue looks steady, but customers who bought in Year 1 spent 20% less in Year 2. New customers and website orders hid it.
 
 - Net revenue grew only 1.3% (£9.19m to £9.31m)
-- 1,530 lost customers took away £1.04m; 1,587 shrinking customers took away £2.05m
-- 25 accounts alone fell by £605,000, so they should be contacted first
+- 36% of Year 1 customers (1,530) did not buy in Year 2
+- Units sold fell 8%; higher prices made up the difference
+- First step: call the seven large accounts that cut their spending and have gone quiet
 
 An Excel workbook repeats the cleaning on its own and matches SQL on all 32 figures compared.
 

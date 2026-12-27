@@ -40,7 +40,8 @@ TABLES = {
     "Dates": ("report_dates", {"Date": "dateTime", "Business year": "string", "Month": "string", "Month order": "int64"}),
     "Warning sign": ("report_warning", {"Checked": "string", "Quiet for": "string", "Quiet order": "int64", "Customers": "int64", "Stopped": "int64"}),
     "Shrinking accounts": ("report_shrinking", {"Priority": "int64", "Customer": "string", "Country": "string", "Year 1": "double",
-                                                "Year 2": "double", "Fall": "double", "Last order": "dateTime"}),
+                                                "Year 2": "double", "Fall": "double", "Last order": "dateTime",
+                                                "Days quiet": "int64", "Call": "string"}),
     "Quiet customers": ("report_quiet", {"Priority": "int64", "Customer": "string", "Country": "string", "Last 12 months": "double",
                                          "Last order": "dateTime", "Days quiet": "int64", "Usual gap": "int64"}),
 }
@@ -265,7 +266,7 @@ G = "Customers.Customer group"
 
 
 def overview():
-    p = Page("overview", "Overview", "Revenue looks steady, but existing customers are spending less",
+    p = Page("overview", "Overview", "Revenue looks steady, but Year 1's customers spent 20% less",
              "Year 1: Dec 2009 to Nov 2010. Year 2: Dec 2010 to Nov 2011. Product revenue after cancellations.")
     p.slicer("Countries.Country", "Country")
     w = (W - 2 * M - 4 * 10) / 5
@@ -290,8 +291,8 @@ def overview():
 
 
 def customers():
-    p = Page("customers", "Customers", "The biggest loss comes from large customers who stay but buy less",
-             "Lost: bought in Year 1, not in Year 2. Shrinking: bought in both years, spent less in Year 2.")
+    p = Page("customers", "Customers", "Half the loss is customers who stopped, half is customers buying less",
+             "Shrinking customers bought in both years but spent less in Year 2. 383 of the 1,587 had stopped ordering by June 2011.")
     p.slicer("Countries.Country", "Country")
     hw = (W - 2 * M - 10) / 2
     p.add("size", M, 82, hw, 300, chart("barChart", "Revenue lost, by how much the customer spent in Year 1", ("Customers.Year 1 size", "Size"),
@@ -331,24 +332,24 @@ def places():
 
 
 def contact():
-    p = Page("contact", "Who to contact", "Call the 25 shrinking accounts before running a win-back campaign",
+    p = Page("contact", "Who to contact", "Call large accounts that fell and went quiet, then test a win-back campaign",
              "Prepared from orders up to 9 December 2011.")
-    p.add("shrinking", M, 82, 610, 500, table("First: 25 accounts with the largest falls", [
-        ("Shrinking accounts.Priority", "#", 35), ("Shrinking accounts.Customer", "Customer", 80), ("Shrinking accounts.Country", "Country", 120),
-        ("Shrinking accounts.Year 1", "Year 1", 80), ("Shrinking accounts.Year 2", "Year 2", 80), ("Shrinking accounts.Fall", "Fall", 80),
-        ("Shrinking accounts.Last order", "Last order", 90)], sort="Shrinking accounts.Priority"))
+    p.add("shrinking", M, 82, 610, 500, table("First: 25 large accounts whose spending fell most", [
+        ("Shrinking accounts.Priority", "#", 32), ("Shrinking accounts.Call", "Call", 42), ("Shrinking accounts.Customer", "Customer", 64), ("Shrinking accounts.Country", "Country", 104),
+        ("Shrinking accounts.Year 1", "Year 1", 70), ("Shrinking accounts.Year 2", "Year 2", 70), ("Shrinking accounts.Fall", "Fall", 65),
+        ("Shrinking accounts.Last order", "Last order", 80), ("Shrinking accounts.Days quiet", "Days quiet", 45)], sort="Shrinking accounts.Priority"))
     p.add("quiet", 640, 82, W - M - 640, 500, table("Second: 100 customers who have gone quiet", [
         ("Quiet customers.Priority", "#", 35), ("Quiet customers.Customer", "Customer", 80), ("Quiet customers.Country", "Country", 120),
         ("Quiet customers.Last 12 months", "Last 12 months", 95), ("Quiet customers.Last order", "Last order", 90),
         ("Quiet customers.Days quiet", "Days quiet", 70), ("Quiet customers.Usual gap", "Usual gap (days)", 75)], sort="Quiet customers.Priority"))
     p.note("why_first", M, 592, 610, 108, [
-        ("These 25 spent £605k less than the year before.", True),
-        ("They still have a relationship with the shop or had one recently, so ask what changed.", False),
-        ("They were picked for having the largest falls, so some would recover without a call.", False)])
+        ("The seven marked First fell and have been quiet for over 90 days.", True),
+        ("The 25 spent £605k less in total, but calls would not win all of it back.", False),
+        ("In an earlier test, 11 of the 25 largest falls recovered fully within six months.", False)])
     p.note("why_second", 640, 592, W - M - 640, 108, [
         ("They spent £229k in their last 12 months. A campaign might recover £8k to £32k a year.", True),
         ("That assumes 5% to 20% of the revenue likely to go missing is won back.", False),
-        ("When the same rule was tried a year earlier, 45% never came back and 55% returned with no campaign.", False)])
+        ("When the same rule was tried a year earlier, 45% never came back; 55% did, with no campaign on record.", False)])
     return p
 
 

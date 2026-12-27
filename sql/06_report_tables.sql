@@ -36,8 +36,11 @@ SELECT CASE CAST(snap AS VARCHAR) WHEN '2010-12-01' THEN 'From December 2010' EL
 FROM read_csv('results/q4_signs.csv') WHERE sign LIKE '1.%';
 
 CREATE OR REPLACE VIEW report_shrinking AS
-SELECT CAST(priority AS INTEGER) AS "Priority", CAST(customer_id AS VARCHAR) AS "Customer", country AS "Country",
-    CAST(year_1 AS DOUBLE) AS "Year 1", CAST(year_2 AS DOUBLE) AS "Year 2", CAST(fall AS DOUBLE) AS "Fall", CAST(last_order_date AS DATE) AS "Last order"
+SELECT CAST(customer_id AS VARCHAR) AS "Customer", country AS "Country",
+    CAST(year_1 AS DOUBLE) AS "Year 1", CAST(year_2 AS DOUBLE) AS "Year 2", CAST(fall AS DOUBLE) AS "Fall", CAST(last_order_date AS DATE) AS "Last order",
+    CAST(days_quiet AS INTEGER) AS "Days quiet", CASE WHEN days_quiet > 90 THEN 'First' ELSE 'Next' END AS "Call",
+    -- accounts that have also gone quiet come first, then by size of fall
+    CAST(row_number() OVER (ORDER BY days_quiet <= 90, priority) AS INTEGER) AS "Priority"
 FROM read_csv('results/q8_shrinking_accounts.csv');
 
 CREATE OR REPLACE VIEW report_quiet AS

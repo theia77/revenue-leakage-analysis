@@ -38,6 +38,21 @@
                       "Entity": "Shrinking accounts"
                     }
                   },
+                  "Property": "Call"
+                }
+              },
+              "queryRef": "Shrinking accounts.Call",
+              "nativeQueryRef": "Call",
+              "displayName": "Call"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Shrinking accounts"
+                    }
+                  },
                   "Property": "Customer"
                 }
               },
@@ -119,6 +134,21 @@
               "queryRef": "Shrinking accounts.Last order",
               "nativeQueryRef": "Last order",
               "displayName": "Last order"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Shrinking accounts"
+                    }
+                  },
+                  "Property": "Days quiet"
+                }
+              },
+              "queryRef": "Shrinking accounts.Days quiet",
+              "nativeQueryRef": "Days quiet",
+              "displayName": "Days quiet"
             }
           ]
         }
@@ -149,7 +179,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "35.0D"
+                  "Value": "32.0D"
                 }
               }
             }
@@ -163,7 +193,21 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "80.0D"
+                  "Value": "42.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Shrinking accounts.Call"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "64.0D"
                 }
               }
             }
@@ -177,7 +221,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "120.0D"
+                  "Value": "104.0D"
                 }
               }
             }
@@ -191,7 +235,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "80.0D"
+                  "Value": "70.0D"
                 }
               }
             }
@@ -205,7 +249,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "80.0D"
+                  "Value": "70.0D"
                 }
               }
             }
@@ -219,7 +263,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "80.0D"
+                  "Value": "65.0D"
                 }
               }
             }
@@ -233,13 +277,27 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "90.0D"
+                  "Value": "80.0D"
                 }
               }
             }
           },
           "selector": {
             "metadata": "Shrinking accounts.Last order"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "45.0D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Shrinking accounts.Days quiet"
           }
         }
       ],
@@ -365,7 +423,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'First: 25 accounts with the largest falls'"
+                  "Value": "'First: 25 large accounts whose spending fell most'"
                 }
               }
             },

@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "The biggest loss comes from large customers who stay but buy less",
+                    "value": "Half the loss is customers who stopped, half is customers buying less",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
                       "fontSize": "18pt",
@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Lost: bought in Year 1, not in Year 2. Shrinking: bought in both years, spent less in Year 2.",
+                    "value": "Shrinking customers bought in both years but spent less in Year 2. 383 of the 1,587 had stopped ordering by June 2011.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",

@@ -528,6 +528,18 @@
             "sourceColumn": "Last order",
             "summarizeBy": "none",
             "formatString": "d mmm yyyy"
+          },
+          {
+            "name": "Days quiet",
+            "dataType": "int64",
+            "sourceColumn": "Days quiet",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Call",
+            "dataType": "string",
+            "sourceColumn": "Call",
+            "summarizeBy": "none"
           }
         ],
         "partitions": [
@@ -539,7 +551,7 @@
               "expression": [
                 "let",
                 "    Source = Parquet.Document(File.Contents(DataFolder & \"\\report_shrinking.parquet\")),",
-                "    Typed = Table.TransformColumnTypes(Source, {{\"Priority\", Int64.Type}, {\"Customer\", type text}, {\"Country\", type text}, {\"Year 1\", type number}, {\"Year 2\", type number}, {\"Fall\", type number}, {\"Last order\", type date}})",
+                "    Typed = Table.TransformColumnTypes(Source, {{\"Priority\", Int64.Type}, {\"Customer\", type text}, {\"Country\", type text}, {\"Year 1\", type number}, {\"Year 2\", type number}, {\"Fall\", type number}, {\"Last order\", type date}, {\"Days quiet\", Int64.Type}, {\"Call\", type text}})",
                 "in",
                 "    Typed"
               ]

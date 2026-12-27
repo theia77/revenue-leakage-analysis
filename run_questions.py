@@ -23,7 +23,7 @@ def main() -> None:
             continue
         parts = re.split(r"^-- name: (\w+)\s*$", path.read_text(encoding="utf-8"), flags=re.M)
         for name, query in zip(parts[1::2], parts[2::2]):
-            query = query.split(";")[0]
+            query = re.sub(r"--[^\n]*", "", query).split(";")[0]  # comments may contain a semicolon
             con.execute(f"COPY ({query}\n) TO 'results/{name}.csv' (HEADER)")
             print("saved", f"results/{name}.csv")
 
