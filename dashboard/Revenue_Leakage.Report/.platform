@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Revenue_Leakage"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1be7af7d-e021-5927-a25d-80f025705729"
+  }
+}

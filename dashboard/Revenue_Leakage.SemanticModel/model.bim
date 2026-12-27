@@ -1,0 +1,660 @@
+{
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-GB",
+    "sourceQueryCulture": "en-GB",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "tables": [
+      {
+        "name": "Sales",
+        "columns": [
+          {
+            "name": "Invoice",
+            "dataType": "string",
+            "sourceColumn": "Invoice",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Date",
+            "summarizeBy": "none",
+            "formatString": "d mmm yyyy"
+          },
+          {
+            "name": "Customer ID",
+            "dataType": "int64",
+            "sourceColumn": "Customer ID",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Product code",
+            "dataType": "string",
+            "sourceColumn": "Product code",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Country",
+            "dataType": "string",
+            "sourceColumn": "Country",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Line type",
+            "dataType": "string",
+            "sourceColumn": "Line type",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Quick reversal",
+            "dataType": "boolean",
+            "sourceColumn": "Quick reversal",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Amount",
+            "dataType": "double",
+            "sourceColumn": "Amount",
+            "summarizeBy": "none",
+            "formatString": "£#,0,.0\"k\";-£#,0,.0\"k\""
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Sales",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Parquet.Document(File.Contents(DataFolder & \"\\report_sales.parquet\")),",
+                "    Typed = Table.TransformColumnTypes(Source, {{\"Invoice\", type text}, {\"Date\", type date}, {\"Customer ID\", Int64.Type}, {\"Product code\", type text}, {\"Country\", type text}, {\"Line type\", type text}, {\"Quick reversal\", type logical}, {\"Amount\", type number}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Net revenue",
+            "expression": "SUM ( Sales[Amount] )",
+            "formatString": "£0,,.00\"m\";-£0,,.00\"m\""
+          },
+          {
+            "name": "Revenue Year 1",
+            "expression": "CALCULATE ( [Net revenue], Dates[Business year] = \"Year 1\" )",
+            "formatString": "£0,,.00\"m\";-£0,,.00\"m\""
+          },
+          {
+            "name": "Revenue Year 2",
+            "expression": "CALCULATE ( [Net revenue], Dates[Business year] = \"Year 2\" )",
+            "formatString": "£0,,.00\"m\";-£0,,.00\"m\""
+          },
+          {
+            "name": "Change",
+            "expression": "[Revenue Year 2] - [Revenue Year 1]",
+            "formatString": "+£#,0,.0\"k\";-£#,0,.0\"k\""
+          },
+          {
+            "name": "Change in revenue",
+            "expression": "[Change]",
+            "formatString": "+£0,,.00\"m\";-£0,,.00\"m\""
+          },
+          {
+            "name": "Change %",
+            "expression": "DIVIDE ( [Change], [Revenue Year 1] )",
+            "formatString": "+0.0%;-0.0%;0.0%"
+          },
+          {
+            "name": "Fall",
+            "expression": "- [Change]",
+            "formatString": "£0,,.00\"m\";-£0,,.00\"m\""
+          },
+          {
+            "name": "Orders",
+            "expression": "CALCULATE ( DISTINCTCOUNT ( Sales[Invoice] ), Sales[Line type] = \"sale\", Sales[Quick reversal] = FALSE () )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Order value",
+            "expression": "DIVIDE ( CALCULATE ( [Net revenue], Sales[Line type] = \"sale\", Sales[Quick reversal] = FALSE () ), [Orders] )",
+            "formatString": "£#,0"
+          },
+          {
+            "name": "Cancelled",
+            "expression": "- CALCULATE ( [Net revenue], Sales[Line type] = \"cancellation\", Sales[Quick reversal] = FALSE () )",
+            "formatString": "£#,0,.0\"k\";-£#,0,.0\"k\""
+          },
+          {
+            "name": "Cancellation rate",
+            "expression": "DIVIDE ( [Cancelled], CALCULATE ( [Net revenue], Sales[Line type] = \"sale\", Sales[Quick reversal] = FALSE () ) )",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Orders Year 2",
+            "expression": "CALCULATE ( [Orders], Dates[Business year] = \"Year 2\" )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Order value Year 2",
+            "expression": "CALCULATE ( [Order value], Dates[Business year] = \"Year 2\" )",
+            "formatString": "£#,0"
+          },
+          {
+            "name": "Cancellation rate Year 2",
+            "expression": "CALCULATE ( [Cancellation rate], Dates[Business year] = \"Year 2\" )",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Cancellation rate, both years",
+            "expression": "CALCULATE ( [Cancellation rate], Dates[Business year] IN { \"Year 1\", \"Year 2\" } )",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Customer count",
+            "expression": "CALCULATE ( DISTINCTCOUNT ( Sales[Customer ID] ), KEEPFILTERS ( Customers[Customer ID] > 0 ) )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Year 1 customers",
+            "expression": "CALCULATE ( [Customer count], KEEPFILTERS ( Customers[Customer group] IN { \"Lost\", \"Shrinking\", \"Growing\" } ) )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Lost customers",
+            "expression": "CALCULATE ( [Customer count], KEEPFILTERS ( Customers[Customer group] = \"Lost\" ) )",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Lost %",
+            "expression": "DIVIDE ( [Lost customers], [Year 1 customers] )",
+            "formatString": "0%"
+          },
+          {
+            "name": "Stopped ordering %",
+            "expression": "DIVIDE ( SUM ( 'Warning sign'[Stopped] ), SUM ( 'Warning sign'[Customers] ) )",
+            "formatString": "0%"
+          },
+          {
+            "name": "Change, larger countries",
+            "expression": "IF ( MAX ( [Revenue Year 1], [Revenue Year 2] ) >= 20000, [Change] )",
+            "formatString": "+£#,0,.0\"k\";-£#,0,.0\"k\""
+          },
+          {
+            "name": "Rate, larger countries",
+            "expression": "IF ( CALCULATE ( [Net revenue], Sales[Line type] = \"sale\", Dates[Business year] IN { \"Year 1\", \"Year 2\" } ) >= 50000, [Cancellation rate, both years] )",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Change colour",
+            "expression": "IF ( [Change] < 0, \"#A4262C\", \"#1F6E4B\" )"
+          },
+          {
+            "name": "Revenue note",
+            "expression": "\"Year 1: \" & FORMAT ( [Revenue Year 1] / 1000000, \"£0.00\" ) & \"m\" & \" (\" & FORMAT ( [Change %], \"+0.0%;-0.0%\" ) & \")\""
+          },
+          {
+            "name": "Orders note",
+            "expression": "VAR a = CALCULATE ( [Orders], Dates[Business year] = \"Year 1\" ) RETURN \"Year 1: \" & FORMAT ( a, \"#,0\" ) & \" (\" & FORMAT ( DIVIDE ( [Orders Year 2] - a, a ), \"+0.0%;-0.0%\" ) & \")\""
+          },
+          {
+            "name": "Order value note",
+            "expression": "VAR a = CALCULATE ( [Order value], Dates[Business year] = \"Year 1\" ) RETURN \"Year 1: \" & FORMAT ( a, \"£#,0\" ) & \" (\" & FORMAT ( DIVIDE ( [Order value Year 2] - a, a ), \"+0.0%;-0.0%\" ) & \")\""
+          },
+          {
+            "name": "Cancellation note",
+            "expression": "\"Year 1: \" & FORMAT ( CALCULATE ( [Cancellation rate], Dates[Business year] = \"Year 1\" ), \"0.0%\" ) & \", corrections left out\""
+          },
+          {
+            "name": "Lost note",
+            "expression": "FORMAT ( [Lost %], \"0%\" ) & \" of \" & FORMAT ( [Year 1 customers], \"#,0\" ) & \" Year 1 customers\""
+          },
+          {
+            "name": "Total fall",
+            "expression": "SUM ( 'Shrinking accounts'[Fall] )",
+            "formatString": "£#,0,.0\"k\";-£#,0,.0\"k\""
+          },
+          {
+            "name": "Quiet revenue",
+            "expression": "SUM ( 'Quiet customers'[Last 12 months] )",
+            "formatString": "£#,0,.0\"k\";-£#,0,.0\"k\""
+          }
+        ]
+      },
+      {
+        "name": "Customers",
+        "columns": [
+          {
+            "name": "Customer ID",
+            "dataType": "int64",
+            "sourceColumn": "Customer ID",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "Customer",
+            "dataType": "string",
+            "sourceColumn": "Customer",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Customer country",
+            "dataType": "string",
+            "sourceColumn": "Customer country",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Last order",
+            "dataType": "dateTime",
+            "sourceColumn": "Last order",
+            "summarizeBy": "none",
+            "formatString": "d mmm yyyy"
+          },
+          {
+            "name": "Customer group",
+            "dataType": "string",
+            "sourceColumn": "Customer group",
+            "summarizeBy": "none",
+            "sortByColumn": "Group order"
+          },
+          {
+            "name": "Group order",
+            "dataType": "int64",
+            "sourceColumn": "Group order",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Year 1 size",
+            "dataType": "string",
+            "sourceColumn": "Year 1 size",
+            "summarizeBy": "none",
+            "sortByColumn": "Size order"
+          },
+          {
+            "name": "Size order",
+            "dataType": "int64",
+            "sourceColumn": "Size order",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Year 1 orders",
+            "dataType": "string",
+            "sourceColumn": "Year 1 orders",
+            "summarizeBy": "none",
+            "sortByColumn": "Orders order"
+          },
+          {
+            "name": "Orders order",
+            "dataType": "int64",
+            "sourceColumn": "Orders order",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Customers",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Parquet.Document(File.Contents(DataFolder & \"\\report_customers.parquet\")),",
+                "    Typed = Table.TransformColumnTypes(Source, {{\"Customer ID\", Int64.Type}, {\"Customer\", type text}, {\"Customer country\", type text}, {\"Last order\", type date}, {\"Customer group\", type text}, {\"Group order\", Int64.Type}, {\"Year 1 size\", type text}, {\"Size order\", Int64.Type}, {\"Year 1 orders\", type text}, {\"Orders order\", Int64.Type}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Products",
+        "columns": [
+          {
+            "name": "Product code",
+            "dataType": "string",
+            "sourceColumn": "Product code",
+            "summarizeBy": "none",
+            "isKey": true
+          },
+          {
+            "name": "Product",
+            "dataType": "string",
+            "sourceColumn": "Product",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Products",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Parquet.Document(File.Contents(DataFolder & \"\\report_products.parquet\")),",
+                "    Typed = Table.TransformColumnTypes(Source, {{\"Product code\", type text}, {\"Product\", type text}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Countries",
+        "columns": [
+          {
+            "name": "Country",
+            "dataType": "string",
+            "sourceColumn": "Country",
+            "summarizeBy": "none",
+            "isKey": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Countries",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Parquet.Document(File.Contents(DataFolder & \"\\report_countries.parquet\")),",
+                "    Typed = Table.TransformColumnTypes(Source, {{\"Country\", type text}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Dates",
+        "columns": [
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Date",
+            "summarizeBy": "none",
+            "formatString": "d mmm yyyy",
+            "isKey": true
+          },
+          {
+            "name": "Business year",
+            "dataType": "string",
+            "sourceColumn": "Business year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Month",
+            "dataType": "string",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "sortByColumn": "Month order"
+          },
+          {
+            "name": "Month order",
+            "dataType": "int64",
+            "sourceColumn": "Month order",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dates",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Parquet.Document(File.Contents(DataFolder & \"\\report_dates.parquet\")),",
+                "    Typed = Table.TransformColumnTypes(Source, {{\"Date\", type date}, {\"Business year\", type text}, {\"Month\", type text}, {\"Month order\", Int64.Type}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ],
+        "dataCategory": "Time"
+      },
+      {
+        "name": "Warning sign",
+        "columns": [
+          {
+            "name": "Checked",
+            "dataType": "string",
+            "sourceColumn": "Checked",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Quiet for",
+            "dataType": "string",
+            "sourceColumn": "Quiet for",
+            "summarizeBy": "none",
+            "sortByColumn": "Quiet order"
+          },
+          {
+            "name": "Quiet order",
+            "dataType": "int64",
+            "sourceColumn": "Quiet order",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Customers",
+            "dataType": "int64",
+            "sourceColumn": "Customers",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Stopped",
+            "dataType": "int64",
+            "sourceColumn": "Stopped",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Warning sign",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Parquet.Document(File.Contents(DataFolder & \"\\report_warning.parquet\")),",
+                "    Typed = Table.TransformColumnTypes(Source, {{\"Checked\", type text}, {\"Quiet for\", type text}, {\"Quiet order\", Int64.Type}, {\"Customers\", Int64.Type}, {\"Stopped\", Int64.Type}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Shrinking accounts",
+        "columns": [
+          {
+            "name": "Priority",
+            "dataType": "int64",
+            "sourceColumn": "Priority",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Customer",
+            "dataType": "string",
+            "sourceColumn": "Customer",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Country",
+            "dataType": "string",
+            "sourceColumn": "Country",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Year 1",
+            "dataType": "double",
+            "sourceColumn": "Year 1",
+            "summarizeBy": "none",
+            "formatString": "£#,0,.0\"k\";-£#,0,.0\"k\""
+          },
+          {
+            "name": "Year 2",
+            "dataType": "double",
+            "sourceColumn": "Year 2",
+            "summarizeBy": "none",
+            "formatString": "£#,0,.0\"k\";-£#,0,.0\"k\""
+          },
+          {
+            "name": "Fall",
+            "dataType": "double",
+            "sourceColumn": "Fall",
+            "summarizeBy": "none",
+            "formatString": "£#,0,.0\"k\";-£#,0,.0\"k\""
+          },
+          {
+            "name": "Last order",
+            "dataType": "dateTime",
+            "sourceColumn": "Last order",
+            "summarizeBy": "none",
+            "formatString": "d mmm yyyy"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Shrinking accounts",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Parquet.Document(File.Contents(DataFolder & \"\\report_shrinking.parquet\")),",
+                "    Typed = Table.TransformColumnTypes(Source, {{\"Priority\", Int64.Type}, {\"Customer\", type text}, {\"Country\", type text}, {\"Year 1\", type number}, {\"Year 2\", type number}, {\"Fall\", type number}, {\"Last order\", type date}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Quiet customers",
+        "columns": [
+          {
+            "name": "Priority",
+            "dataType": "int64",
+            "sourceColumn": "Priority",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Customer",
+            "dataType": "string",
+            "sourceColumn": "Customer",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Country",
+            "dataType": "string",
+            "sourceColumn": "Country",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Last 12 months",
+            "dataType": "double",
+            "sourceColumn": "Last 12 months",
+            "summarizeBy": "none",
+            "formatString": "£#,0,.0\"k\";-£#,0,.0\"k\""
+          },
+          {
+            "name": "Last order",
+            "dataType": "dateTime",
+            "sourceColumn": "Last order",
+            "summarizeBy": "none",
+            "formatString": "d mmm yyyy"
+          },
+          {
+            "name": "Days quiet",
+            "dataType": "int64",
+            "sourceColumn": "Days quiet",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Usual gap",
+            "dataType": "int64",
+            "sourceColumn": "Usual gap",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Quiet customers",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Parquet.Document(File.Contents(DataFolder & \"\\report_quiet.parquet\")),",
+                "    Typed = Table.TransformColumnTypes(Source, {{\"Priority\", Int64.Type}, {\"Customer\", type text}, {\"Country\", type text}, {\"Last 12 months\", type number}, {\"Last order\", type date}, {\"Days quiet\", Int64.Type}, {\"Usual gap\", Int64.Type}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Sales_Customers",
+        "fromTable": "Sales",
+        "fromColumn": "Customer ID",
+        "toTable": "Customers",
+        "toColumn": "Customer ID"
+      },
+      {
+        "name": "Sales_Products",
+        "fromTable": "Sales",
+        "fromColumn": "Product code",
+        "toTable": "Products",
+        "toColumn": "Product code"
+      },
+      {
+        "name": "Sales_Countries",
+        "fromTable": "Sales",
+        "fromColumn": "Country",
+        "toTable": "Countries",
+        "toColumn": "Country"
+      },
+      {
+        "name": "Sales_Dates",
+        "fromTable": "Sales",
+        "fromColumn": "Date",
+        "toTable": "Dates",
+        "toColumn": "Date"
+      }
+    ],
+    "expressions": [
+      {
+        "name": "DataFolder",
+        "kind": "m",
+        "expression": "\"C:\\path\\to\\revenue-leakage-analysis\\data\\processed\" meta [IsParameterQuery = true, Type = \"Text\", IsParameterQueryRequired = true]"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}
