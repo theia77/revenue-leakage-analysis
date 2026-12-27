@@ -1,0 +1,93 @@
+# Findings
+
+**Recommendation: put next quarter's retention effort into large customers who are cutting back, before running a win-back campaign.** The 25 biggest falls among customers who bought in both years add up to £605,000. The 100-customer win-back list spent £229,000 in its last 12 months, and a campaign might plausibly recover £8,000 to £32,000 of that.
+
+Every figure comes from `run_questions.py` and is saved in `results/`. Total revenue, revenue by year and the customer groups in question 2 were also recomputed from the raw rows with separate pandas code, and matched.
+
+## 1. Did revenue grow?
+Barely. Net revenue went from £9.19m to £9.31m (+1.3%). Orders fell 4.0% (19,687 to 18,899), while the average order rose 5.6% (£476 to £502). Revenue was down on the year before in each of the first five months, most of all in April (-24%), and recovered from May.
+
+## 2. What is behind the change?
+
+| Customer group | Customers | Year 1 (£) | Year 2 (£) | Change (£) |
+|---|---:|---:|---:|---:|
+| Lost | 1,530 | 1,036,405 | -4,156 | -1,040,561 |
+| Shrinking | 1,587 | 4,761,088 | 2,708,476 | -2,052,612 |
+| Growing | 1,107 | 2,331,220 | 3,833,554 | +1,502,334 |
+| New | 1,585 | -2,071 | 1,369,557 | +1,371,628 |
+| No customer recorded | | 1,063,321 | 1,403,715 | +340,393 |
+
+66 customers with no net purchase in either year are left out of the table.
+
+Shrinking customers account for twice as much lost revenue as lost ones. Some rise and fall is normal in any business, so the fair comparison sets shrinking against growing: customers who bought in both years spent £550,000 less overall.
+
+Cancellations by everyone else add £117,000. The two larger parts already include their own cancellations, so nothing is counted twice.
+
+## 3. Who are the lost customers?
+Mostly small and occasional. 61% of one-order customers were lost, against 7% of those with six or more orders. The bottom half by spend makes up 1,125 of the 1,530 lost customers but only £314,000 of the £1.04m.
+
+Among shrinking customers the opposite is true: the top 10% by spend account for £1.28m of the £2.05m fall. Also, 383 shrinking customers placed no order in the last six months of Year 2. They look lost, and they explain £457,000 of the fall.
+
+## 4. Is there a warning sign?
+Yes: silence compared with the customer's own habit. Share of customers with 3+ orders who then placed no order for six months:
+
+| Quiet for | From Dec 2010 | From Jun 2011 |
+|---|---:|---:|
+| Up to their usual gap | 24% | 13% |
+| Over 3 times their usual gap | 58% | 45% |
+
+Falling sales were a weaker and less consistent sign, until sales stopped altogether. This is a pattern, not proof of a cause.
+
+## 5. Do new customers come back?
+About 40% order again within 90 days. The rate did not move: 40.6% for summer 2010 and 40.1% for summer 2011. Winter starters returned least (29%). "New" here includes customers returning after 180 days or more, because older history is not in the data.
+
+## 6. Where do cancellations concentrate?
+There is no sign of one broken process. Without quick reversals, cancellations were £179,000 and £181,000, just under 2% of sales. High country rates come from single customers: customer 12454 explains £12,361 of Spain's £12,910.
+
+Some cancellations are only corrected invoices. In Year 2, 24% of the value cancelled by known customers was for products the same customer bought again within 24 hours. The largest (£22,998, customer 15749) was invoiced again 12 minutes later.
+
+## 7. Which countries and products fell most?
+- **Ireland fell £91,000 (-26%)**, of which £70,000 is customer 14156. **Denmark fell £27,000**, all of it explained by customer 13902. These are account problems, not market problems.
+- **The UK fell 0.7%.** Australia (+£108,000) and France (+£64,000) grew most.
+- **1,329 products had no sale in the last six months of Year 2**, taking away £1.13m. Products first sold in Year 2 brought in £1.93m. The range turns over quickly.
+- The largest product fall is the White Hanging Heart T-Light Holder (-£55,000), spread over many customers.
+
+## 8. Who should be contacted first?
+
+**First: the 25 accounts in `results/q8_shrinking_accounts.csv`.** The top three (18102, 14156, 13694) still order but spent £208,000 less. Customer 16754 spent £52,690 in Year 1 and has not ordered since 2 December 2010.
+
+**Second: the 100 quiet customers in `results/q8_list.csv`.** The rule was fixed in advance: at least two orders in 12 months, then quiet for over 90 days and over twice their usual gap, ranked by revenue.
+
+The same rule was tried on 1 December 2010 to see what happened next:
+
+| Group | Customers | Never came back in 12 months | Revenue against the year before |
+|---|---:|---:|---:|
+| Top 100 picked by the rule | 100 | 45% | 31% |
+| Not flagged, 2+ orders | 2,408 | 19% | 83% |
+
+So the rule does find customers at risk. It also shows that 55% return without any campaign, so their sales must not be credited to one.
+
+| If a campaign recovers | Extra revenue a year |
+|---:|---:|
+| 5% of the revenue likely to go missing | £8,000 |
+| 10% | £16,000 |
+| 20% | £32,000 |
+
+The recovery rates are assumptions. No past campaign is recorded in the data. To measure a real one, contact a random half of the list and compare it with the other half.
+
+## What to do
+
+| Action | Why |
+|---|---|
+| Call the 25 shrinking accounts and ask what changed | £605,000 of lost revenue in 25 conversations |
+| Flag any regular customer quiet for three times their usual gap | They stopped at two to four times the rate of customers ordering on time |
+| Prompt a second order within 90 days of a first | 61% of one-order customers were lost, and the return rate has not improved |
+| Record a customer number on every order | 15% of Year 2 sales cannot be traced to a customer |
+| Give corrected invoices their own code | They inflate the cancellation figures |
+
+## Limits
+- This is revenue, not profit. There is no cost data.
+- The data shows who left, not why.
+- The backtest covers one year, and with 100 customers the 45% could reasonably be anywhere from 35% to 55%.
+- The 25 accounts were picked for having the largest falls, so some would recover without help. That list has not been backtested.
+- Two "orders" can be one corrected invoice. Customer 15749, first on the win-back list, really placed one £21,536 order.

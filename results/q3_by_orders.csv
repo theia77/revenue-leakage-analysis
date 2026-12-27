@@ -1,0 +1,5 @@
+band,customers,lost,lost_pct,y1_revenue,y1_revenue_of_lost,revenue_lost_pct
+1 order,1480,899,60.7,540201,304336,56.3
+2 orders,845,337,39.9,633357,230039,36.3
+3 to 5 orders,1116,237,21.2,1781527,338062,19.0
+6 or more orders,783,57,7.3,5173628,163968,3.2

@@ -1,0 +1,7 @@
+by_what,business_year,how_many,cancelled,top_10_pct
+cancellation invoices,Year 1,3808,179150,20.2
+cancellation invoices,Year 2,3154,181245,30.6
+customers,Year 1,1594,179150,24.2
+customers,Year 2,1445,181245,36.4
+products,Year 1,1939,179150,19.7
+products,Year 2,1820,181245,24.4

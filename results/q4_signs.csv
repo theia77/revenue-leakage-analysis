@@ -1,0 +1,27 @@
+snap,sign,level,customers,stopped,stopped_pct
+2010-12-01,1. Quiet time against own usual gap,a. up to 1x,1406,343,24.4
+2010-12-01,1. Quiet time against own usual gap,b. 1x to 2x,255,76,29.8
+2010-12-01,1. Quiet time against own usual gap,c. 2x to 3x,92,30,32.6
+2010-12-01,1. Quiet time against own usual gap,d. over 3x,146,85,58.2
+2011-06-01,1. Quiet time against own usual gap,a. up to 1x,1026,129,12.6
+2011-06-01,1. Quiet time against own usual gap,b. 1x to 2x,336,44,13.1
+2011-06-01,1. Quiet time against own usual gap,c. 2x to 3x,151,39,25.8
+2011-06-01,1. Quiet time against own usual gap,d. over 3x,337,153,45.4
+2010-12-01,2. Days since last order,a. up to 30,1059,223,21.1
+2010-12-01,2. Days since last order,b. 31 to 60,379,107,28.2
+2010-12-01,2. Days since last order,c. 61 to 90,196,66,33.7
+2010-12-01,2. Days since last order,d. over 90,265,138,52.1
+2011-06-01,2. Days since last order,a. up to 30,794,71,8.9
+2011-06-01,2. Days since last order,b. 31 to 60,280,41,14.6
+2011-06-01,2. Days since last order,c. 61 to 90,224,45,20.1
+2011-06-01,2. Days since last order,d. over 90,552,208,37.7
+2010-12-01,3. Sales in last 6 months against the 6 before,a. same or higher,922,208,22.6
+2010-12-01,3. Sales in last 6 months against the 6 before,b. down to half,401,112,27.9
+2010-12-01,3. Sales in last 6 months against the 6 before,c. down more than half,240,83,34.6
+2010-12-01,3. Sales in last 6 months against the 6 before,d. nothing,70,44,62.9
+2010-12-01,3. Sales in last 6 months against the 6 before,e. no earlier sales,266,87,32.7
+2011-06-01,3. Sales in last 6 months against the 6 before,a. same or higher,466,73,15.7
+2011-06-01,3. Sales in last 6 months against the 6 before,b. down to half,540,62,11.5
+2011-06-01,3. Sales in last 6 months against the 6 before,c. down more than half,536,111,20.7
+2011-06-01,3. Sales in last 6 months against the 6 before,d. nothing,211,106,50.2
+2011-06-01,3. Sales in last 6 months against the 6 before,e. no earlier sales,97,13,13.4

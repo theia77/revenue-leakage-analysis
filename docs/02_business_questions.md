@@ -1,6 +1,6 @@
 # Business questions
 
-Status: in use. None of the questions has been answered yet.
+Status: in use. The answers are in [04_findings.md](04_findings.md).
 
 Note: a feasibility check had already shown some overall figures (customers lost, their spending, cancellation value and rates by country). No customer segments, products or timing had been looked at.
 

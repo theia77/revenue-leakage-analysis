@@ -1,0 +1,12 @@
+country,customers,sales,cancelled,rate_pct
+Spain,37,97530,12910,13.24
+Denmark,11,67272,4067,6.05
+France,93,303505,16278,5.36
+Germany,106,376701,8416,2.23
+Sweden,20,86115,1736,2.02
+Ireland,4,608370,12086,1.99
+United Kingdom,5337,16070766,289186,1.8
+Switzerland,23,93657,716,0.76
+Australia,15,167566,1216,0.73
+Belgium,29,55724,386,0.69
+Netherlands,22,538047,3678,0.68

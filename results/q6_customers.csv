@@ -1,0 +1,16 @@
+customer_id,country,cancellation_invoices,sales,cancelled,rate_pct
+15749,United Kingdom,1,44534,22998,51.6
+14277,France,5,16817,12829,76.3
+12454,Spain,3,16460,12361,75.1
+16029,United Kingdom,4,107013,12123,11.3
+12931,United Kingdom,8,80200,8653,10.8
+17949,United Kingdom,8,102328,6653,6.5
+14911,Ireland,88,257424,5649,2.2
+14156,Ireland,37,303111,5150,1.7
+13694,United Kingdom,13,191547,4324,2.3
+13902,Denmark,2,34023,3648,10.7
+14646,Netherlands,7,515024,3549,0.7
+13089,United Kingdom,44,108826,3524,3.2
+15369,United Kingdom,1,6251,2905,46.5
+15311,United Kingdom,59,113270,2712,2.4
+16013,United Kingdom,5,51884,2606,5.0

@@ -1,0 +1,5 @@
+sort,grp,customers,revenue_before,revenue_next_12m,revenue_kept_pct,never_came_back,never_came_back_pct
+1,Top 100 picked by the rule,100,349967,107488,30.7,45,45.0
+2,Other customers flagged by the rule,236,144171,82975,57.6,112,47.5
+3,"Not flagged, 2+ orders",2408,7094374,5913747,83.4,469,19.5
+4,"Not flagged, top 100 by revenue",100,3022284,2683467,88.8,3,3.0
