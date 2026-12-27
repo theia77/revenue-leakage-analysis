@@ -11,7 +11,7 @@
 
 An Excel workbook repeats the cleaning on its own and matches SQL on all 32 figures compared.
 
-**See the dashboard:** download [dashboard/index.html](dashboard/index.html) and open it in any browser. One file, nothing to install.
+**[Open the live dashboard](https://theia77.github.io/revenue-leakage-analysis/)** (nothing to install)
 
 ![Power BI overview page](dashboard/images/overview.png)
 
