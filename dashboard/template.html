@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revenue Leakage Analysis</title>
+<meta name="description" content="Where an online gift shop is losing revenue, and which customers to contact first. Real sales, December 2009 to December 2011.">
+<style>
+:root { --ink:#252423; --ink-2:#605e5c; --line:#e1dfdd; --bg:#f3f2f1; --card:#fff; --accent:#1f6e4b; --y1:#8a8886; --y2:#1f6e4b; --loss:#a4262c; --warn:#c27c0e; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 "Segoe UI", Arial, sans-serif; }
+header { background:#252423; color:#fff; padding:12px 28px; position:sticky; top:0; z-index:5; display:flex; gap:10px 28px; align-items:center; flex-wrap:wrap; border-bottom:3px solid var(--accent); }
+header h1 { font-size:17px; font-weight:600; margin:0; }
+nav { display:flex; flex-wrap:wrap; gap:4px 18px; }
+nav a { color:#fff; text-decoration:none; padding:4px 0; border-bottom:2px solid transparent; }
+nav a:hover, nav a:focus-visible { border-bottom-color:#fff; outline:none; }
+.pick { margin-left:auto; display:flex; gap:8px; align-items:center; }
+select, .clear { font:inherit; padding:5px 8px; border:1px solid #8a8886; background:#fff; color:var(--ink); border-radius:0; }
+.clear { cursor:pointer; } .clear[hidden] { display:none; }
+main { padding:20px 28px 40px; max-width:1500px; margin:0 auto; }
+section { margin-bottom:36px; scroll-margin-top:70px; }
+h2 { font-size:20px; font-weight:600; margin:8px 0 4px; }
+h3 { font-size:15px; font-weight:600; margin:0 0 8px; }
+.lead { color:var(--ink-2); margin:0 0 16px; max-width:900px; } .lead b { color:var(--ink); font-weight:600; }
+.card { background:var(--card); border:1px solid var(--line); padding:16px; min-width:0; }
+.kpis { display:grid; grid-template-columns:repeat(6, 1fr); gap:12px; margin-bottom:16px; }
+.kpi { background:var(--card); border:1px solid var(--line); padding:12px 14px; }
+.kpi div:nth-child(1), .kpi div:nth-child(3) { color:var(--ink-2); font-size:12.5px; }
+.kpi div:nth-child(2) { font-size:26px; font-weight:600; margin:2px 0; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.three { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,4fr); gap:16px; }
+.legend { display:flex; gap:16px; font-size:12.5px; color:var(--ink-2); margin-bottom:4px; }
+.legend i { display:inline-block; width:10px; height:10px; margin-right:6px; }
+svg { display:block; width:100%; } svg text { font:12px "Segoe UI", Arial, sans-serif; fill:var(--ink); } svg text.ax { fill:var(--ink-2); } svg text.sm { font-size:10px; }
+.hit { fill:transparent; } .hit:hover { fill:rgba(37,36,35,.05); }
+.hit.go { cursor:pointer; } .hit:focus-visible { outline:none; stroke:var(--ink); stroke-width:2; }
+table { border-collapse:collapse; width:100%; font-size:12.5px; font-variant-numeric:tabular-nums; }
+th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+td.wrap { white-space:normal; }
+thead th { position:sticky; top:0; background:#faf9f8; font-weight:600; color:var(--ink-2); }
+.num { text-align:right; } tfoot td { font-weight:600; border-top:1px solid var(--ink); }
+.scroll { max-height:470px; overflow:auto; } .scroll:focus-visible { outline:2px solid var(--ink); }
+.first { font-weight:600; color:var(--loss); }
+.note { color:var(--ink-2); font-size:12.5px; margin:10px 0 0; } .note b { color:var(--ink); font-weight:600; }
+#tip { position:fixed; z-index:9; background:#252423; color:#fff; padding:7px 10px; font-size:12.5px; pointer-events:none; white-space:pre-line; max-width:260px; display:none; }
+footer { color:var(--ink-2); font-size:12.5px; padding:0 28px 30px; max-width:1500px; margin:0 auto; } footer a { color:var(--ink); }
+@media (max-width:1100px) { .kpis { grid-template-columns:repeat(3, 1fr); } .two, .three { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:700px) { header { padding:10px 14px; } .pick { margin-left:0; width:100%; } .pick select { flex:1; min-width:0; } nav a { font-size:13px; }
+  main { padding:14px 12px 30px; } section { scroll-margin-top:140px; } .kpis { grid-template-columns:repeat(2, 1fr); } .card { padding:12px; } footer { padding:0 12px 24px; } }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style></head><body>
+<header><h1>Revenue Leakage Analysis</h1>
+<nav aria-label="Sections"><a href="#overview">1 Overview</a><a href="#customers">2 Customers</a><a href="#places">3 Products and countries</a><a href="#contact">4 Who to contact</a></nav>
+<div class="pick"><label for="country">Country</label><select id="country"></select><button class="clear" id="clear" hidden>Clear</button></div></header>
+<main>
+<section id="overview"><h2>1. Overview</h2>
+<p class="lead"><b>Across the whole shop, revenue looks steady (+1.3%), but customers who bought in Year 1 spent 20% less in Year 2.</b> New customers and website orders hid it. Year 1 is December 2009 to November 2010; Year 2 is December 2010 to November 2011. Revenue is product sales after cancellations.</p>
+<div class="kpis" id="kpis"></div>
+<div class="two"><div class="card"><h3>Net revenue by month</h3><div class="legend"><span><i style="background:var(--y1)"></i>Year 1</span><span><i style="background:var(--y2)"></i>Year 2</span></div><div id="c-months"></div></div>
+<div class="card"><h3>What changed net revenue from Year 1 to Year 2, by customer group</h3><div id="c-bridge"></div></div></div></section>
+
+<section id="customers"><h2>2. Customers</h2>
+<p class="lead"><b>Across the whole shop, about half the loss is customers who stopped and half is customers buying less.</b> Lost customers did not buy in Year 2. Shrinking customers bought in both years but spent less in Year 2; 383 of those 1,587 had stopped ordering by June 2011.</p>
+<div class="two"><div class="card"><h3>Revenue lost, by how much the customer spent in Year 1</h3><div class="legend"><span><i style="background:var(--loss)"></i>Lost</span><span><i style="background:var(--warn)"></i>Shrinking</span></div><div id="c-size"></div></div>
+<div class="card"><h3>Share of customers lost, by number of orders in Year 1</h3><div id="c-orders"></div></div></div>
+<div class="two"><div class="card"><h3>Warning sign: share who then stopped ordering for 6 months</h3><div class="legend"><span><i style="background:var(--y1)"></i>From December 2010</span><span><i style="background:var(--y2)"></i>From June 2011</span></div><div id="c-warning"></div><p class="note">Grouped by how long the customer had been quiet, compared with their own usual gap between orders. Customers with three or more orders, all countries; the country filter does not change this chart.</p></div>
+<div class="card"><h3>Customer groups in numbers</h3><div class="scroll" tabindex="0" id="t-groups"></div><p class="note">Groups are set once per customer across the whole shop.</p></div></div></section>
+
+<section id="places"><h2>3. Products and countries</h2>
+<p class="lead"><b>A few accounts explain the falls in Ireland and Denmark.</b> Click a country to see its products and customers.</p>
+<p><label for="group">Customer group </label><select id="group"></select></p>
+<div class="three"><div class="card"><h3>Change in revenue, countries with £20k or more in a year</h3><div id="c-countries"></div></div>
+<div class="card"><h3>Products, largest fall first</h3><div class="scroll" style="max-height:640px" tabindex="0" id="t-products"></div></div>
+<div><div class="card" style="margin-bottom:16px"><h3>Customers, largest fall first</h3><div class="scroll" style="max-height:290px" tabindex="0" id="t-customers"></div></div>
+<div class="card"><h3>Cancelled share of sales, both years, countries with £50k or more</h3><div id="c-cancel"></div><p class="note">All customer groups. Orders undone within 24 hours are left out.</p></div></div></div></section>
+
+<section id="contact"><h2>4. Who to contact</h2>
+<p class="lead"><b>Call large accounts that fell and went quiet, then test a win-back campaign.</b> Prepared from orders up to 9 December 2011. These lists cover every country.</p>
+<div class="two"><div class="card"><h3>First: 25 large accounts whose spending fell most</h3><div class="scroll" tabindex="0" id="t-shrinking"></div>
+<p class="note"><b>The seven marked First fell and have been quiet for over 90 days.</b> The 25 spent £605k less in total, but calls would not win all of it back. In an earlier test, 11 of the 25 largest falls recovered fully within six months.</p></div>
+<div class="card"><h3>Second: 100 customers who have gone quiet</h3><div class="scroll" tabindex="0" id="t-quiet"></div>
+<p class="note"><b>They spent £229k in their last 12 months. A campaign might recover £8k to £32k a year.</b> That assumes 5% to 20% of the revenue likely to go missing is won back. When the same rule was tried a year earlier, 45% never came back; 55% did, with no campaign on record.</p></div></div></section>
+</main>
+<footer>Real sales from the <a href="https://archive.ics.uci.edu/dataset/502/online+retail+ii">Online Retail II</a> dataset, UCI Machine Learning Repository, CC BY 4.0. Revenue, not profit: the data has no costs. <a href="https://github.com/theia77/revenue-leakage-analysis">Code, SQL and findings</a></footer>
+<div id="tip" role="status"></div>
+<script>
+const D = /*DATA*/null;
+const $ = id => document.getElementById(id), sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+const GROUPS = ['Lost', 'Shrinking', 'Growing', 'New', 'No customer recorded', 'No net purchase'];
+const MONTHS = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+const SIZES = ['Top 10% by spend', 'Next 40%', 'Bottom half'], BANDS = ['1 order', '2 orders', '3 to 5', '6 or more'];
+const LOSS = '#a4262c', GAIN = '#1f6e4b', WARN = '#c27c0e', Y1 = '#8a8886', Y2 = '#1f6e4b', GREY = '#605e5c';
+let country = -1, group = 0;
+
+const fix = (v, d) => Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+const sign = (v, s, plus) => /[1-9]/.test(s) ? (v < 0 ? '-' : plus ? '+' : '') : '';   // no "-£0.0k"
+const k = (v, plus) => { const s = fix(v / 1e3, 1); return sign(v, s, plus) + '£' + s + 'k'; };
+const money = (v, plus) => { if (Math.abs(v) < 1e5) return k(v, plus); const s = fix(v / 1e6, 2); return sign(v, s, plus) + '£' + s + 'm'; };
+const big = v => Math.abs(v) < 1e6 ? k(v) : money(v);
+const int = v => v.toLocaleString('en-GB'), pct = (a, b, d = 0) => b ? (100 * a / b).toFixed(d) + '%' : 'n/a';
+const change = (a, b) => { if (!(a > 0)) return ''; const s = fix(100 * (b - a) / a, 1); return ' (' + sign(b - a, s, true) + s + '%)'; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const here = r => country < 0 || r === country;
+
+function svg(id, h, draw) {
+  const el = $(id), w = Math.max(260, el.clientWidth);
+  const t = (x, y, s, a = 'start', c = '') => `<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${esc(s)}</text>`;
+  const rect = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${Math.max(0, w)}" height="${Math.max(0, h)}" fill="${f}"/>`;
+  const hit = (x, y, w, h, tip, go) => `<rect class="hit${go == null ? '' : ' go'}" x="${x}" y="${y}" width="${w}" height="${h}" data-tip="${esc(tip)}"${go == null ? '' : ` data-go="${go}" tabindex="0" role="button" aria-label="${esc(tip)}"`}/>`;
+  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" height="${h}" role="group" aria-label="${esc(el.closest('.card').querySelector('h3').textContent)}">${draw(w, h, t, rect, hit)}</svg>`;
+}
+function table(id, heads, rows, foot) {
+  // heads: [name, isNumber, mayWrap]
+  const row = (r, tag = 'td') => '<tr>' + r.map((v, i) => `<${tag} class="${heads[i][1] ? 'num' : heads[i][2] ? 'wrap' : ''}${v === 'First' ? ' first' : ''}">${esc(v)}</${tag}>`).join('') + '</tr>';
+  $(id).innerHTML = rows.length ? `<table><thead>${row(heads.map(h => h[0]), 'th')}</thead><tbody>${rows.map(r => row(r)).join('')}</tbody>${foot ? `<tfoot>${row(foot)}</tfoot>` : ''}</table>` : '<p class="note">No sales match these filters.</p>';
+}
+
+function overview() {
+  const m = [1, 2].map(y => MONTHS.map((_, i) => sum(D.months.filter(r => here(r[0]) && r[1] === y && r[2] === i + 1), r => r[3])));
+  const rev = m.map(a => sum(a, x => x));
+  const o = [1, 2].map(y => { const r = D.orders.filter(r => here(r[0]) && r[1] === y); return [2, 3, 4].map(i => sum(r, x => x[i])); });
+  const aov = o.map(x => x[0] ? x[1] / x[0] : 0);
+  const cust = D.customers.filter(r => here(r[1])), old = cust.filter(r => r[2] <= 3);
+  const ids = a => new Set(a.map(r => r[0])).size, n1 = ids(old), lost = ids(old.filter(r => r[2] === 1));
+  const a = sum(old, r => r[5]), b = sum(old, r => r[6]);
+  $('kpis').innerHTML = [
+    ['Net revenue, Year 2', big(rev[1]), 'Year 1: ' + big(rev[0]) + change(rev[0], rev[1])],
+    ["Year 1 customers' revenue kept", a > 0 ? pct(b, a) : 'n/a', big(a) + ' to ' + big(b)],
+    ['Customers lost', int(lost), pct(lost, n1) + ' of ' + int(n1) + ' Year 1 customers'],
+    ['Orders, Year 2', int(o[1][0]), 'Year 1: ' + int(o[0][0]) + change(o[0][0], o[1][0])],
+    ['Average order, Year 2', '£' + int(Math.round(aov[1])), 'Year 1: £' + int(Math.round(aov[0])) + change(aov[0], aov[1])],
+    ['Cancelled, Year 2', pct(o[1][2], o[1][1], 1), 'Year 1: ' + pct(o[0][2], o[0][1], 1) + ', corrections left out'],
+  ].map(x => `<div class="kpi">${x.map(v => `<div>${esc(v)}</div>`).join('')}</div>`).join('');
+
+  svg('c-months', 340, (w, h, t, rect, hit) => {
+    const all = m.flat(), hi = Math.max(1, ...all), lo = Math.min(0, ...all), raw = (hi - lo) / 5, p = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].find(s => s * p >= raw) * p, L = 58, top = 12, base = h - 26, lowest = Math.floor(lo / step) * step, highest = Math.ceil(hi / step) * step;
+    const X = i => L + 10 + i * (w - L - 24) / 11, Y = v => base - (v - lowest) / (highest - lowest) * (base - top);
+    let s = '';
+    for (let v = lowest; v <= highest + step / 2; v += step) s += `<line x1="${L}" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e1dfdd"/>` + t(L - 6, Y(v) + 4, sign(v, fix(v, 0)) + '£' + (highest >= 5000 ? fix(v / 1e3, 0) + 'k' : fix(v, 0)), 'end', 'ax');
+    m.forEach((a, j) => { s += `<polyline points="${a.map((v, i) => X(i) + ',' + Y(v)).join(' ')}" fill="none" stroke="${[Y1, Y2][j]}" stroke-width="2"/>`; });
+    const g = (w - L - 24) / 11;
+    MONTHS.forEach((n, i) => { if (w > 420 || i % 2 === 0) s += t(X(i), h - 6, n, 'middle', 'ax'); s += hit(X(i) - g / 2, top, g, base - top, `${n}\nYear 1: ${k(m[0][i])}\nYear 2: ${k(m[1][i])}`); });
+    return s;
+  });
+
+  const steps = GROUPS.map((n, i) => [n, sum(cust.filter(r => r[2] === i + 1), r => r[6] - r[5])]);
+  svg('c-bridge', 364, (w, h, t, rect, hit) => {
+    let run = 0; const bars = steps.map(([n, v]) => { const x = [n, v, run, run + v]; run += v; return x; }); bars.push(['Total', run, 0, run]);
+    const ends = bars.flatMap(b => [b[2], b[3]]), hi = Math.max(...ends), lo = Math.min(...ends), top = 24, base = h - 64, Y = v => base - (v - lo) / ((hi - lo) || 1) * (base - top), g = w / bars.length;
+    return bars.map(([n, v, a, b], i) => {
+      const x = i * g + g * .14, y = Math.min(Y(a), Y(b)), hh = Math.max(1, Math.abs(Y(a) - Y(b)));
+      const words = n.split(' '), lines = n.length > 9 && words.length > 1 ? [words.slice(0, 2).join(' '), words.slice(2).join(' ')] : [n];
+      return (i < 6 ? `<line x1="${x}" x2="${x + g}" y1="${Y(b)}" y2="${Y(b)}" stroke="#8a8886"/>` : '') + rect(x, y, g * .72, hh, i === 6 ? GREY : v < 0 ? LOSS : GAIN)
+        + t(x + g * .36, v < 0 ? y + hh + 15 : y - 6, money(v, true), 'middle') + (w < 480 ? n.split(' ') : lines).map((l, j) => t(x + g * .36, h - 32 + j * 14, l, 'middle', w < 480 ? 'ax sm' : 'ax')).join('')
+        + hit(i * g, 0, g, h, `${n}\n${money(v, true)}`);
+    }).join('');
+  });
+}
+
+function customers() {
+  const cust = D.customers.filter(r => here(r[1])), old = cust.filter(r => r[2] <= 3);
+  const size = SIZES.map((_, i) => [1, 2].map(g => sum(cust.filter(r => r[3] === i + 1 && r[2] === g), r => r[5] - r[6])));
+  svg('c-size', 230, (w, h, t, rect, hit) => {
+    const L = 122, max = Math.max(1, ...size.map(s => Math.max(0, s[0]) + Math.max(0, s[1]))), S = v => Math.max(0, v) / max * (w - L - 64);
+    return size.map(([a, b], i) => { const y = 14 + i * 72, x = L + S(a) + (S(a) && S(b) ? 2 : 0);
+      const lab = (v, x0) => S(v) > 52 ? `<text x="${x0 + S(v) / 2}" y="${y + 27}" text-anchor="middle" style="fill:#fff">${money(v)}</text>` : '';
+      return t(L - 8, y + 27, SIZES[i], 'end', 'ax') + rect(L, y, S(a), 46, LOSS) + rect(x, y, S(b), 46, WARN) + lab(a, L) + lab(b, x) + t(x + S(b) + 6, y + 27, money(a + b)) + hit(0, y - 6, w, 58, `${SIZES[i]}\nLost: ${money(a)}\nShrinking: ${money(b)}`); }).join('');
+  });
+  const columns = (id, cats, series, h) => svg(id, h, (w, h, t, rect, hit) => {
+    const g = w / cats.length, base = h - 42, top = 20, max = Math.max(.01, ...series.flatMap(s => s.v.map(x => x[1] ? x[0] / x[1] : 0))), bw = Math.min(70, g * .7 / series.length);
+    return cats.map((c, i) => series.map((s, j) => { const [a, n] = s.v[i], v = n ? a / n : 0, x = i * g + g / 2 + (j - series.length / 2) * bw, hh = v / max * (base - top);
+      return rect(x + 1, base - hh, bw - 2, hh, s.c) + t(x + bw / 2, base - hh - 5, pct(a, n), 'middle'); }).join('') + t(i * g + g / 2, h - 24, c, 'middle', 'ax')
+      + (series.length === 1 ? t(i * g + g / 2, h - 8, int(series[0].v[i][1]) + (w > 480 ? ' customers' : ''), 'middle', 'ax') : '')
+      + hit(i * g, 0, g, h, c + series.map(s => `\n${s.n}: ${int(s.v[i][0])} of ${int(s.v[i][1])}`).join(''))).join('');
+  });
+  columns('c-orders', BANDS, [{ n: 'Lost', c: LOSS, v: BANDS.map((_, i) => { const r = old.filter(r => r[4] === i + 1), n = a => new Set(a.map(r => r[0])).size; return [n(r.filter(x => x[2] === 1)), n(r)]; }) }], 256);
+  const cats = [...new Set(D.warning.map(r => r[0]))];
+  columns('c-warning', cats, ['From December 2010', 'From June 2011'].map((n, j) => ({ n, c: [Y1, Y2][j], v: cats.map(c => { const r = D.warning.find(r => r[0] === c && r[1] === n); return [r[3], r[2]]; }) })), 240);
+  const rows = GROUPS.map((n, i) => { const r = cust.filter(r => r[2] === i + 1), a = sum(r, x => x[5]), b = sum(r, x => x[6]); return [n, i === 4 ? 0 : new Set(r.map(x => x[0])).size, a, b]; }).filter((r, i) => cust.some(c => c[2] === i + 1));
+  const show = r => [r[0], r[1] ? int(r[1]) : '', k(r[2]), k(r[3]), k(r[3] - r[2], true)];
+  table('t-groups', [['Group'], ['Customers', 1], ['Year 1', 1], ['Year 2', 1], ['Change', 1]], rows.map(show), show(['Total', ...[1, 2, 3].map(i => sum(rows, r => r[i]))]));
+}
+
+function places() {
+  const inGroup = g => !group || g === group;
+  const byCountry = D.countries.map((n, i) => { const r = D.customers.filter(r => r[1] === i && inGroup(r[2])); return [n, i, sum(r, x => x[5]), sum(r, x => x[6])]; })
+    .filter(r => Math.max(r[2], r[3]) >= 20000).sort((a, b) => (a[3] - a[2]) - (b[3] - b[2]));
+  svg('c-countries', Math.max(60, byCountry.length * 38 + 10), (w, h, t, rect, hit) => {
+    if (!byCountry.length) return t(0, 20, 'No country reaches £20k for this group.');
+    const d = byCountry.map(r => r[3] - r[2]), lo = Math.min(0, ...d), hi = Math.max(0, ...d), L = 106, P = 66, S = (w - L - (lo < 0 ? P : 0) - (hi > 0 ? P : 0)) / ((hi - lo) || 1), zero = L + (lo < 0 ? P : 0) - lo * S;
+    return byCountry.map(([n, i, a, b], j) => { const v = b - a, y = j * 38 + 6, x = v < 0 ? zero + v * S : zero, on = country < 0 || country === i;
+      return `<g opacity="${on ? 1 : .35}">` + t(L - 8, y + 18, n, 'end', 'ax') + rect(x, y, Math.max(1, Math.abs(v) * S), 27, v < 0 ? LOSS : GAIN) + t(v < 0 ? x - 5 : x + v * S + 5, y + 18, k(v, true), v < 0 ? 'end' : 'start') + '</g>' + hit(0, y - 4, w, 36, `${n}\nYear 1: ${k(a)}\nYear 2: ${k(b)}\nChange: ${k(v, true)}`, i); }).join('');
+  });
+  const p = new Map();
+  for (const [i, c, g, a, b] of D.sales) if (here(c) && inGroup(g)) { const x = p.get(i) || [0, 0]; x[0] += a; x[1] += b; p.set(i, x); }
+  table('t-products', [['Product', 0, 1], ['Year 1', 1], ['Year 2', 1], ['Change', 1]], [...p].sort((x, y) => (x[1][1] - x[1][0]) - (y[1][1] - y[1][0])).slice(0, 100).map(([i, [a, b]]) => [D.products[i], k(a), k(b), k(b - a, true)]));
+  const c = new Map();
+  for (const r of D.customers) if (r[0] && here(r[1]) && inGroup(r[2])) { const x = c.get(r[0]) || [GROUPS[r[2] - 1], 0]; x[1] += r[6] - r[5]; c.set(r[0], x); }
+  table('t-customers', [['Customer'], ['Group'], ['Change', 1]], [...c].sort((x, y) => x[1][1] - y[1][1]).slice(0, 100).map(([i, [g, v]]) => [i, g, k(v, true)]));
+  const cancel = D.countries.map((n, i) => { const r = D.orders.filter(r => r[0] === i); return [n, i, sum(r, x => x[3]), sum(r, x => x[4])]; }).filter(r => sum(D.orders.filter(o => o[0] === r[1]), o => o[3]) >= 50000).sort((a, b) => b[3] / b[2] - a[3] / a[2]);
+  svg('c-cancel', cancel.length * 21 + 6, (w, h, t, rect, hit) => cancel.map(([n, i, s, x], j) => { const y = j * 21 + 2, L = 106, bw = (x / s) / (cancel[0][3] / cancel[0][2]) * (w - L - 48);
+    return `<g opacity="${country < 0 || country === i ? 1 : .35}">` + t(L - 8, y + 13, n, 'end', 'ax') + rect(L, y, bw, 16, GREY) + t(L + bw + 5, y + 13, pct(x, s, 1)) + '</g>' + hit(0, y - 2, w, 21, `${n}\nSold: ${k(s)}\nCancelled: ${k(x)}`); }).join(''));
+}
+
+function contact() {
+  table('t-shrinking', [['#', 1], ['Call'], ['Customer'], ['Country'], ['Year 1', 1], ['Year 2', 1], ['Fall', 1], ['Last order'], ['Days quiet', 1]], D.shrinking.map(r => [r[0], r[1], r[2], r[3], k(r[4]), k(r[5]), k(r[6]), r[7], r[8]]));
+  table('t-quiet', [['#', 1], ['Customer'], ['Country'], ['Last 12 months', 1], ['Last order'], ['Days quiet', 1], ['Usual gap (days)', 1]], D.quiet.map(r => [r[0], r[1], r[2], k(r[3]), r[4], r[5], r[6]]));
+}
+function render() { overview(); customers(); places(); $('clear').hidden = country < 0; $('country').value = country; }
+function pick(c) { country = c; render(); }
+
+$('country').innerHTML = '<option value="-1">All countries</option>' + D.countries.map((c, i) => `<option value="${i}">${esc(c)}</option>`).join('');
+$('group').innerHTML = '<option value="0">All groups</option>' + GROUPS.map((g, i) => `<option value="${i + 1}">${g}</option>`).join('');
+$('country').onchange = e => pick(+e.target.value);
+$('clear').onclick = () => pick(-1);
+$('group').onchange = e => { group = +e.target.value; places(); };
+const go = e => { const el = e.target.closest('[data-go]'); if (!el) return; const i = +el.dataset.go; pick(country === i ? -1 : i); const again = document.querySelector(`[data-go="${i}"]`); if (e.type === 'keydown' && again) again.focus(); };
+document.addEventListener('click', go);
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-go]')) { e.preventDefault(); go(e); } });
+const tip = $('tip');
+document.addEventListener('pointermove', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (!el) { tip.style.display = 'none'; return; }
+  tip.textContent = el.dataset.tip; tip.style.display = 'block';
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8) + 'px'; });
+let last = innerWidth, wait; addEventListener('resize', () => { if (innerWidth === last) return; last = innerWidth; clearTimeout(wait); wait = setTimeout(render, 120); });
+render(); contact();
+</script></body></html>

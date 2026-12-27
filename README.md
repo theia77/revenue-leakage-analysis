@@ -11,6 +11,8 @@
 
 An Excel workbook repeats the cleaning on its own and matches SQL on all 32 figures compared.
 
+**See the dashboard:** download [dashboard/index.html](dashboard/index.html) and open it in any browser. One file, nothing to install.
+
 ![Power BI overview page](dashboard/images/overview.png)
 
 - [Problem statement](docs/01_problem_statement.md)
@@ -30,6 +32,7 @@ pip install -r requirements.txt
 python build.py
 python run_questions.py
 python dashboard/build_report.py
+python dashboard/build_html.py
 ```
 
-This loads the Excel file, runs the scripts in `sql/` in order, checks the result and writes the tables to `data/processed/`. The second script answers the questions in `sql/questions/` and saves each result in `results/`. The third writes the Power BI report.
+This loads the Excel file, runs the scripts in `sql/` in order, checks the result and writes the tables to `data/processed/`. The second script answers the questions in `sql/questions/` and saves each result in `results/`. The third writes the Power BI report, and the last writes the browser version from the same tables.
