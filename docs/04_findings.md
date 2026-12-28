@@ -95,7 +95,7 @@ The recovery rates are assumptions. No past campaign is recorded in the data. To
 
 | Action | Why |
 |---|---|
-| Call the seven large, quiet accounts, then the other 18 | Their spending fell most and they have gone quiet, which is the sign that held up in testing. 25 calls cost little |
+| Call the seven large, quiet accounts, then the other 18 | Their spending fell most. The seven have also gone quiet, which is the sign that held up in testing. 25 calls cost little |
 | Flag any regular customer quiet for three times their usual gap | They stopped at two to four times the rate of customers ordering on time |
 | Prompt a second order within 90 days of a first | 61% of one-order customers were lost, and the return rate has not improved. Whether a prompt helps needs a test |
 | Record a customer number on every order | 15% of Year 2 sales cannot be traced to a customer |
